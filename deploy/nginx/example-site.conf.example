@@ -1,0 +1,26 @@
+# Example nginx reverse-proxy snippet for rpi-hailo-control-plane.
+#
+# Install as /etc/nginx/snippets/rpi-hailo-control-plane.conf and include it
+# inside the server block that listens on 443. Adjust paths, names, and the
+# upstream port to match your machine.
+#
+# This is a minimal, LAN-facing HTTPS proxy. It does NOT include a login gate;
+# add one (auth_request to a small gate service) before exposing write routes
+# on a real LAN.
+
+location /rpi-hailo/ {
+    proxy_pass http://127.0.0.1:8010/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+    # Keep login cookies/tokens away from the control plane if a gate is added later.
+    proxy_set_header Cookie "";
+    proxy_set_header Authorization "";
+}
+
+# Control API under the same prefix.
+location = /rpi-hailo/api/health {
+    proxy_pass http://127.0.0.1:8010/api/health;
+}

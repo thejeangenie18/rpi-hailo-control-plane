@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment files - never commit secrets
+.env
+.env.*
+
+# Runtime state and logs (created automatically)
+state.json
+*.log
+*.log.*
+*.pid
+
+# Model artifacts - large binaries, never committed
+*.hef
+*.onnx
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local agent / IDE tooling dirs
+.claude/
+.kiro/
+.vscode/
+
+# Temporary directories
+tmp/
+.s3test/
+
+# Local-only operational notes (not template source)
+HAILO_REPOS_AUDIT_*.md
+PI_SYNC_RUNBOOK.md
+
+# Corrections register: retained locally, not committed.
+# The committed public example is CORRECTIONS.example.md.
+/CORRECTIONS.md
+
+# Working implementation guide: retained locally, not committed.
+# The committed public example is docs/IMPLEMENTATION_GUIDE.md.
+/IMPLEMENTATION_GUIDE.md
+
+# Artifact store and backup bundles (created automatically)
+artifacts/
+backups/
+store.db
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Generated output dirs keep a tracked README (see IMPLEMENTATION_GUIDE.md Phase 6.4)
+out/**
+!out/README.md
+
+# Per-machine config
+scripts/config.sh
+.mcp.json
+.github/copilot/
+
+# Generated knowledge-graph output
+graphify-out/

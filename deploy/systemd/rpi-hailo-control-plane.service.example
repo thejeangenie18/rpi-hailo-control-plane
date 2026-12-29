@@ -1,0 +1,63 @@
+[Unit]
+Description=rpi-hailo-control-plane starter template control plane
+Documentation=file:///path/to/rpi-hailo-control-plane/README.md
+After=network.target
+Wants=upstream-inference.service
+# If the checkout is on a separate drive, add: RequiresMountsFor=/your/mount
+
+[Service]
+Type=simple
+# Run as a dedicated, non-root user. Create it first:
+#   sudo useradd --system --create-home --shell /usr/bin/nologin rpi-hailo
+User=rpi-hailo
+Group=rpi-hailo
+WorkingDirectory=/path/to/rpi-hailo-control-plane
+# Environment variables (CLI flags override these; see README "Configuration").
+Environment=WEB_HOST=127.0.0.1
+Environment=WEB_PORT=8010
+Environment=GUARD_HOST=127.0.0.1
+Environment=GUARD_PORT=8011
+Environment=UPSTREAM_HOST=127.0.0.1
+Environment=UPSTREAM_PORT=8001
+Environment=CODER_MODEL=example-coder:1.5b
+Environment=AGENT_MODEL=example-agent:4b
+Environment=STATE_FILE=/var/lib/rpi-hailo-control-plane/state.json
+Environment=STORE_FILE=/var/lib/rpi-hailo-control-plane/store.db
+Environment=ARTIFACTS_DIR=/var/lib/rpi-hailo-control-plane/artifacts
+# Match HAILORT_VERSION in scripts/config.sh; the install path is versioned.
+Environment=HAILORTCLI=/opt/hailort/5.5.0/bin/hailortcli
+ExecStart=/usr/bin/python3 /path/to/rpi-hailo-control-plane/server.py
+Restart=on-failure
+RestartSec=3
+# Resource caps appropriate for a Pi 5 with 8 GB RAM.
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=128
+# Hardening (systemd sandboxing). Adjust paths as needed.
+StateDirectory=rpi-hailo-control-plane
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+# A checkout under the service user's home can be read, but not written.
+# Runtime state lives under StateDirectory below instead.
+ProtectHome=read-only
+PrivateTmp=true
+# hailortcli must see the physical Hailo device; constrain device-node access
+# with the target OS's udev ownership/group policy, not a private /dev tree.
+PrivateDevices=false
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+SystemCallArchitectures=native
+# StateDirectory creates /var/lib/rpi-hailo-control-plane with service-user
+# ownership and permits writes there alongside ProtectSystem=strict.
+
+# Copy this file to /etc/systemd/system/rpi-hailo-control-plane.service, edit
+# the paths/user to match your machine, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rpi-hailo-control-plane.service
+
+[Install]
+WantedBy=multi-user.target
